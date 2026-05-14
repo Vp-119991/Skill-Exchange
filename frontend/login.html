@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html ng-app="app">
+<head>
+    
+<title>Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<style>
+body { font-family: Arial; background:#eef2f7; }
+.box { max-width:400px; margin:100px auto; background:white; padding:25px; border-radius:10px; }
+input,button { width:100%; padding:10px; margin:8px 0; }
+button { background:#4f46e5; color:white; }
+a { color:#4f46e5; cursor:pointer; }
+</style>
+</head>
+
+<body ng-controller="ctrl">
+
+<div class="box">
+<h2>Login</h2>
+
+<input ng-model="email" placeholder="Email">
+<input type="password" ng-model="password" placeholder="Password">
+
+<button ng-click="login()">Login</button>
+
+<p>New user? <a href="signup.html">Sign Up</a></p>
+</div>
+
+<script>
+angular.module('app',[])
+.controller('ctrl', function($scope,$http){
+
+const API="http://localhost:3000";
+
+$scope.login=function(){
+
+    if(!$scope.email || !$scope.password){
+        alert("Enter details");
+        return;
+    }
+$http.post(API+"/auth/login",{
+    email:$scope.email.trim().toLowerCase(),
+    password:$scope.password.trim()
+})
+
+    .then(res=>{
+    console.log("LOGIN USER:", res.data); // 🔥 CHECK
+
+    localStorage.setItem("user", JSON.stringify(res.data));
+
+    window.location="dashboard.html";
+})
+
+    .catch(()=>{
+        alert("Invalid login");
+    });
+};
+
+
+});
+</script>
+
+</body>
+</html>

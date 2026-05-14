@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html ng-app="app">
+<head>
+<title>Signup</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background:#eef2f7;
+}
+
+.box {
+    max-width:400px;
+    margin:100px auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+input,button {
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+button {
+    background:green;
+    color:white;
+}
+
+a {
+    color:#4f46e5;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body ng-controller="ctrl">
+
+<div class="box">
+<h2>Create Account</h2>
+
+<input ng-model="name" placeholder="Name">
+<input ng-model="email" placeholder="Email">
+<input type="password" ng-model="password" placeholder="Password">
+<input ng-model="phone" placeholder="Phone">
+
+<button ng-click="signup()">Register</button>
+
+<p>Already have account? <a href="login.html">Login</a></p>
+</div>
+
+<script>
+angular.module('app',[])
+.controller('ctrl', function($scope,$http){
+
+const API="http://localhost:3000";
+
+$scope.signup=function(){
+
+    // ✅ VALIDATION
+    if(!$scope.name || !$scope.email || !$scope.password){
+        alert("Please fill all required fields");
+        return;
+    }
+
+    const data = {
+        name: $scope.name.trim(),
+        email: $scope.email.trim().toLowerCase(), // 🔥 FIX
+        password: $scope.password.trim(),
+        phone: $scope.phone ? $scope.phone.trim() : ""
+    };
+
+    console.log("Signup Data:", data);
+
+    $http.post(API+"/auth/signup", data)
+
+  .then(res=>{
+    alert("Signup success");
+
+    console.log("USER FROM BACKEND:", res.data); // 🔥 CHECK
+
+    // ✅ FULL USER SAVE
+    localStorage.setItem("user", JSON.stringify(res.data));
+
+    window.location="dashboard.html";
+})
+
+    .catch(err=>{
+        console.log(err);
+        alert("Signup failed");
+    });
+};
+
+});
+</script>
+
+</body>
+</html>
